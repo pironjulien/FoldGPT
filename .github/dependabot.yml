@@ -8,6 +8,8 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+      # GitHub's own actions (actions/*, github/*) are taken as soon as they ship (decision of 2026-12-16).
+      exclude: ["actions/*", "github/*"]
     groups:
       actions:
         patterns: ["*"]
