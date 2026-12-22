@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEPENDENCIES = {
     "junit-4.13.2.jar": ("junit/junit/4.13.2", "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3"),
     "hamcrest-core-1.3.jar": ("org/hamcrest/hamcrest-core/1.3", "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9"),
-    "json-20260719.jar": ("org/json/json/20260719", "c243f45f9590c12694a4142ed3f07fc70dfb71e4daebd05ae234bf92a2da92a6"),
+    "json-20261213.jar": ("org/json/json/20261213", "a7c05b8479650a14f0cd84efc117682b942d911306960c078f4c4d2cfec31a5c"),
 }
 
 
@@ -43,7 +43,7 @@ def main():
     parser.add_argument("--java-home", type=Path, help="Explicit JDK containing bin/java and bin/javac")
     parser.add_argument("--junit", type=Path, help="Explicit JUnit 4.13.2 jar")
     parser.add_argument("--hamcrest", type=Path, help="Explicit Hamcrest Core 1.3 jar")
-    parser.add_argument("--json", type=Path, help="Explicit org.json 20260719 jar")
+    parser.add_argument("--json", type=Path, help="Explicit org.json 20261213 jar")
     parser.add_argument("--fetch-dependencies", action="store_true", help="Fetch exact checksum-pinned Maven test jars into the project cache")
     args = parser.parse_args()
     output = args.output.resolve()
@@ -55,7 +55,7 @@ def main():
     jars = []
     for supplied, relative, name in ((args.junit, "junit/junit/4.13.2", "junit-4.13.2.jar"),
                                     (args.hamcrest, "org.hamcrest/hamcrest-core/1.3", "hamcrest-core-1.3.jar"),
-                                    (args.json, "org.json/json/20260719", "json-20260719.jar")):
+                                    (args.json, "org.json/json/20261213", "json-20261213.jar")):
         found = ([supplied.resolve(strict=True)] if supplied else [fetch_dependency(name)]
                  if args.fetch_dependencies else list((dependencies / relative).glob("*/" + name)))
         if len(found) != 1:

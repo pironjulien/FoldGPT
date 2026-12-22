@@ -8,6 +8,7 @@
   commons-lang3 3.22.0; both `gradle/verification-metadata.xml` files regenerated.
 - Shizuku lab/service: compile-only `androidx.annotation` 1.3.0 → 1.11.0.
 - Host test dependency `websockets` 15.0.1 → 17.4 (memory-exhaustion fix), hashes regenerated; needs Python 3.11+.
+- Test-only `org.json` 20260719 → 20261213.
 
 ## 2026-11-03 — Vulnerable build-tool dependencies removed
 

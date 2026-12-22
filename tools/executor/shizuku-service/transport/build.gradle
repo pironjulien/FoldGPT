@@ -53,5 +53,5 @@ dependencies {
     api 'dev.rikka.shizuku:api:13.1.5'
     api 'dev.rikka.shizuku:provider:13.1.5'
     testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.json:json:20260719'
+    testImplementation 'org.json:json:20261213'
 }

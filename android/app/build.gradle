@@ -27,7 +27,7 @@ dependencies {
     implementation 'androidx.window:window-java:1.5.0'
     implementation 'org.apache.commons:commons-compress:1.28.0'
     testImplementation 'junit:junit:4.13.2'
-    testImplementation 'org.json:json:20260719'
+    testImplementation 'org.json:json:20261213'
 }
 
 // Explicit reviewed deployment only. Merely linking the transport must never
