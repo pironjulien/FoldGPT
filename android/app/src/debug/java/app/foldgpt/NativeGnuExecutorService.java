@@ -1,5 +1,6 @@
 package app.foldgpt;
 
+import app.foldgpt.shizukuexec.PortableIo;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -16,6 +17,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -97,7 +99,7 @@ public final class NativeGnuExecutorService extends Service {
             Path sources=instance.resolve("sources"),python=instance.resolve("python");
             inputs.sources("gnu-executor",sources,SOURCES);inputs.python(python);
             Path home=privateDirectory(instance.resolve("home")),tmp=privateDirectory(instance.resolve("tmp"));
-            Path nativeRoot=Path.of(getApplicationInfo().nativeLibraryDir).toRealPath();
+            Path nativeRoot=Paths.get(getApplicationInfo().nativeLibraryDir).toRealPath();
             String[][] programs={{"helper","libfoldgpt-native-files.so"},
                 {"handle-helper","libfoldgpt_file_handle.so"},{"process-runner","libfoldgpt-gnu-managed.so"},
                 {"proot","libfoldgpt-strict-proot.so"},{"loader","libproot-loader.so"},
@@ -125,7 +127,7 @@ public final class NativeGnuExecutorService extends Service {
             child.getOutputStream().close();
             Log.i("FoldGPT-GnuExecutor","Native broker started; instance="+instance);
             int code=child.waitFor();
-            Files.writeString(instance.resolve("exit.txt"),"exit="+code+"\n");
+            PortableIo.writeString(instance.resolve("exit.txt"),"exit="+code+"\n");
             if(code!=0)throw new IOException("Native executor exit="+code);
         } catch(InterruptedException error) {
             Thread.currentThread().interrupt();

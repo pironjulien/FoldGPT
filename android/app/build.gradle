@@ -23,8 +23,8 @@ android {
 dependencies {
     implementation project(':lorie')
     implementation project(':shizukuTransport')
-    implementation 'androidx.appcompat:appcompat:1.7.1'
-    implementation 'androidx.window:window-java:1.5.0'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'androidx.window:window-java:1.5.1'
     implementation 'org.apache.commons:commons-compress:1.28.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20261213'

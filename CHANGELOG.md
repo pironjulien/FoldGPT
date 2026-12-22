@@ -9,6 +9,12 @@
 - Shizuku lab/service: compile-only `androidx.annotation` 1.3.0 → 1.11.0.
 - Host test dependency `websockets` 15.0.1 → 17.4 (memory-exhaustion fix), hashes regenerated; needs Python 3.11+.
 - Test-only `org.json` 20260719 → 20261213.
+- Android host: `androidx.appcompat` 1.7.1 → 1.8.0 and `androidx.window` 1.5.0 → 1.5.1.
+- Calls newer than the declared `minSdk` 30 (Java file and stream helpers, `CompletableFuture.failedFuture`)
+  replaced with equivalents available on Android 11, in the host, the Shizuku modules and the app-context probe.
+- Restored the 25 Termux:X11 launcher icons that `.gitignore` had dropped from the vendored tree: the Android
+  host resources now build from a fresh clone.
+- Restored `Xfuncproto.h` of the vendored xorgproto, dropped by that tree's own `.gitignore`: building X11 from source needs it.
 
 ## 2026-11-03 — Vulnerable build-tool dependencies removed
 

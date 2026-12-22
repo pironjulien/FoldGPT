@@ -1,5 +1,6 @@
 package app.foldgpt;
 
+import app.foldgpt.shizukuexec.PortableIo;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -14,9 +15,9 @@ import android.util.Log;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
@@ -69,7 +70,7 @@ public final class NativePrivateExecProbeService extends Service {
                     Path target=sourceRoot.resolve(relative);
                     Files.createDirectories(target.getParent());
                     try(InputStream input=getAssets().open("private-exec-probe/"+relative)) {
-                        byte[] data=input.readNBytes(1048577);
+                        byte[] data=PortableIo.readNBytes(input,1048577);
                         if(data.length>1048576) throw new IOException("Diagnostic source exceeds bound");
                         Files.write(target,data,StandardOpenOption.CREATE_NEW);
                     }
@@ -77,7 +78,7 @@ public final class NativePrivateExecProbeService extends Service {
                 assetBytes=0; assetFiles=0;
                 Path pythonHome=evidence.resolve("python");
                 copyAssets("native-python",pythonHome);
-                Path nativeDirectory=Path.of(getApplicationInfo().nativeLibraryDir).toRealPath();
+                Path nativeDirectory=Paths.get(getApplicationInfo().nativeLibraryDir).toRealPath();
                 Path root=new File(getFilesDir(),"debian").getCanonicalFile().toPath();
                 if(!Files.isDirectory(root)) throw new IOException("Installed Debian runtime is absent");
                 for(String name:List.of("libfoldgpt_python.so","libfoldgpt-native-files.so",
@@ -100,7 +101,7 @@ public final class NativePrivateExecProbeService extends Service {
                 bridge.addAll(List.of("/usr/bin/env","-i","PATH=/usr/bin:/bin","HOME=/tmp/foldgpt-private-home",
                     "LANG=C.UTF-8","/tmp/foldgpt-exec-bridge"));
                 Path bridgeCommand=evidence.resolve("bridge-command.json");
-                Files.writeString(bridgeCommand,new JSONArray(bridge).toString()+"\n",StandardOpenOption.CREATE_NEW);
+                PortableIo.writeString(bridgeCommand,new JSONArray(bridge).toString()+"\n",StandardOpenOption.CREATE_NEW);
                 ProcessBuilder builder=new ProcessBuilder(nativeDirectory.resolve("libfoldgpt_python.so").toString(),
                     "--home",pythonHome.toString(),"--",sourceRoot.resolve("tools/executor/private_exec_fixture.py").toString(),
                     "--helper",nativeDirectory.resolve("libfoldgpt-native-files.so").toString(),
@@ -121,8 +122,8 @@ public final class NativePrivateExecProbeService extends Service {
                 if(!process.waitFor(90,TimeUnit.SECONDS)) throw new IOException("Private transport fixture exceeded deadline");
                 if(process.exitValue()!=0 || !Files.isRegularFile(evidence.resolve("report.json")))
                     throw new IOException("Private transport fixture failed: exit="+process.exitValue());
-                Files.writeString(evidence.resolve("android-completion.txt"),"PASS uid="+android.os.Process.myUid()+"\n",
-                    StandardCharsets.UTF_8,StandardOpenOption.CREATE_NEW);
+                PortableIo.writeString(evidence.resolve("android-completion.txt"),"PASS uid="+android.os.Process.myUid()+"\n",
+                    StandardOpenOption.CREATE_NEW);
                 Log.i("FoldGPT-PrivateExec","PASS evidence="+evidence);
             } catch(Exception error) {
                 Log.e("FoldGPT-PrivateExec","FAIL evidence="+evidence,error);

@@ -1,5 +1,6 @@
 package app.foldgpt.install;
 
+import app.foldgpt.shizukuexec.PortableIo;
 import java.io.*;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
@@ -148,7 +149,7 @@ public final class InactiveIntegrationInstaller {
                     for(Iterator<InactiveIntegrationBundle.Entry> iterator=links.iterator();iterator.hasNext();) {
                         InactiveIntegrationBundle.Entry entry=iterator.next(); Path target=root.resolve(entry.path);
                         if(!Files.isRegularFile(target.getParent().resolve(entry.link))) continue;
-                        Files.createSymbolicLink(target,Path.of(entry.link)); verify(entry);
+                        Files.createSymbolicLink(target,Paths.get(entry.link)); verify(entry);
                         storage.syncDirectory(target.getParent()); iterator.remove(); checkpoint.at("link-written");
                     }
                     if(links.size()==before) throw new IOException("GPU link dependency chain cannot resolve");
@@ -286,7 +287,7 @@ public final class InactiveIntegrationInstaller {
         byte[] read(Path path,int limit) throws IOException {
             regular(path);
             try(InputStream stream=Files.newInputStream(path,LinkOption.NOFOLLOW_LINKS)) {
-                byte[] bytes=stream.readNBytes(limit+1); if(bytes.length>limit) throw new IOException("Oversized integration metadata"); return bytes;
+                byte[] bytes=PortableIo.readNBytes(stream,limit+1); if(bytes.length>limit) throw new IOException("Oversized integration metadata"); return bytes;
             }
         }
         void requireExact(Path path,byte[] bytes,int mode) throws IOException {

@@ -1,5 +1,6 @@
 package app.foldgpt;
 
+import app.foldgpt.shizukuexec.PortableIo;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -14,6 +15,7 @@ import android.util.Log;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.concurrent.TimeUnit;
 
@@ -50,7 +52,7 @@ public final class NativeGnuProjectProbeService extends Service {
             try {
                 evidence = Files.createTempDirectory(getCacheDir().getCanonicalFile().toPath(), "gnu-log-");
                 Os.chmod(evidence.toString(), 0700);
-                Path nativeDirectory = Path.of(getApplicationInfo().nativeLibraryDir).toRealPath();
+                Path nativeDirectory = Paths.get(getApplicationInfo().nativeLibraryDir).toRealPath();
                 Path program = nativeDirectory.resolve("libfoldgpt-gnu-project.so");
                 if (!Files.isRegularFile(program)) throw new IOException("Native project launcher is absent");
                 ProcessBuilder builder = new ProcessBuilder(program.toString(),
@@ -62,7 +64,7 @@ public final class NativeGnuProjectProbeService extends Service {
                 if (!process.waitFor(105, TimeUnit.SECONDS))
                     throw new IOException("Native project exceeded its deadline");
                 int code = process.exitValue();
-                Files.writeString(evidence.resolve("android-exit.txt"),
+                PortableIo.writeString(evidence.resolve("android-exit.txt"),
                     "exit=" + code + " uid=" + android.os.Process.myUid() + "\n",
                     StandardOpenOption.CREATE_NEW);
                 if (code != 0) throw new IOException("Native project failed with exit " + code);

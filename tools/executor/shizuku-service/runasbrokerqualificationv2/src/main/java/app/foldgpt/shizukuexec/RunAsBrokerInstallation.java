@@ -66,7 +66,7 @@ public final class RunAsBrokerInstallation {
         JSONObject nativeFiles = new JSONObject();
         JSONObject config;
         try (java.io.InputStream input = context.getAssets().open("foldgpt-runas-broker-config.json")) {
-            byte[] bytes = input.readNBytes(65537);
+            byte[] bytes = PortableIo.readNBytes(input, 65537);
             if (bytes.length > 65536) throw new SecurityException("Installed broker config exceeds bound");
             config = new JSONObject(new String(bytes, java.nio.charset.StandardCharsets.UTF_8));
         }

@@ -10,6 +10,7 @@ logs/
 !site/assets/android-keyboard.png
 !site/assets/workspace-runtime.png
 !site/assets/foldgpt-social.png
+!vendor/termux-x11/lorie/src/main/res/mipmap-*/lorie_ic_launcher*.png
 __pycache__/
 *.pyc
 android/.gradle/

@@ -11,6 +11,7 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+PORTABLE_IO = ROOT / "tools/executor/shizuku-service/transport/src/main/java/app/foldgpt/shizukuexec/PortableIo.java"
 DEFAULT_APK = ROOT / "downloads/native-production-20260908/foldgpt-native-candidate-r25.apk"
 DEFAULT_HASH = "2618abba092af33ac387906d75b57ecfd7b76ec7aa02d80b6c20fee4f44a28a3"
 BUILD = None
@@ -50,6 +51,7 @@ def main():
     frozen.mkdir()
     for name in ("build.py", "probe.py", "ContextProbeService.java", "AndroidManifest.xml"):
         shutil.copyfile(HERE / name, frozen / name)
+    shutil.copyfile(PORTABLE_IO, frozen / PORTABLE_IO.name)
     assert sha(APK.read_bytes()) == EXPECTED, "r25 APK bytes differ"
     ast.parse((HERE / "probe.py").read_text())
     assets = BUILD / "assets"
@@ -83,7 +85,7 @@ def main():
         classes = BUILD / "classes"
         classes.mkdir()
         run("javac", [shutil.which("javac"), "-encoding", "UTF-8", "-source", "17", "-target", "17", "-classpath", PLATFORM,
-                      "-d", classes, HERE / "ContextProbeService.java"])
+                      "-d", classes, HERE / "ContextProbeService.java", PORTABLE_IO])
         dex = BUILD / "dex"
         dex.mkdir()
         # Invoke the official D8 Java entry point directly, avoiding shell .bat execution.
@@ -116,6 +118,7 @@ def main():
     result = {"apk": str(final), "sha256": sha(final.read_bytes()), "bytes": final.stat().st_size,
               "libraries": len(inventory["libraries"]), "payloadFiles": len(inventory["payload"]),
               "r25ApkSha256": EXPECTED, "javaSha256": sha((HERE / "ContextProbeService.java").read_bytes()),
+              "portableIoSha256": sha(PORTABLE_IO.read_bytes()),
               "probeSha256": sha((HERE / "probe.py").read_bytes()), "compiledAndVerified": True, "androidExecuted": False}
     (BUILD / "build-report.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2))

@@ -7,6 +7,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -34,7 +35,7 @@ public final class AndroidProcessPopulation {
             if (item.uid != uid) continue;
             if (!("app.foldgpt".equals(item.processName) || "app.foldgpt:runtime".equals(item.processName)))
                 throw new SecurityException("Unexpected Android process shares the app UID");
-            long ticks = startTime(Files.readString(Path.of("/proc", Integer.toString(item.pid), "stat")), item.pid);
+            long ticks = startTime(PortableIo.readString(Paths.get("/proc", Integer.toString(item.pid), "stat")), item.pid);
             processes.put(new JSONObject().put("pid", item.pid).put("processName", item.processName)
                     .put("startTimeTicks", ticks));
             if (item.pid == Process.myPid() && "app.foldgpt:runtime".equals(item.processName)) hasRuntime = true;

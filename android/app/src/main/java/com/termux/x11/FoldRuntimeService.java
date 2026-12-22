@@ -23,6 +23,7 @@ import app.foldgpt.FoldLocalTools;
 import app.foldgpt.ConversationActivity;
 import app.foldgpt.PendingConnectorCallback;
 import app.foldgpt.install.GuestIdentity;
+import app.foldgpt.shizukuexec.PortableIo;
 import java.io.*;
 import java.util.*;
 
@@ -364,7 +365,7 @@ public final class FoldRuntimeService extends Service {
             @Override public void onEvent(int event, String path) {
                 if (!"foldgpt-client-ready".equals(path)) return;
                 try {
-                    String value = java.nio.file.Files.readString(ready.toPath()).trim();
+                    String value = PortableIo.readString(ready.toPath()).trim();
                     if (token.equals(value)) {
                         clientReady.complete(null);
                         mainHandler.post(() -> {

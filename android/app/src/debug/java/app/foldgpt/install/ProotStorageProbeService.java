@@ -1,5 +1,6 @@
 package app.foldgpt.install;
 
+import app.foldgpt.shizukuexec.PortableIo;
 import android.app.*;
 import android.content.*;
 import android.os.*;
@@ -49,11 +50,11 @@ public final class ProotStorageProbeService extends Service {
                 PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------"))).toRealPath();
             report.put("schema","foldgpt.proot-storage-probe.v1").put("uid",android.os.Process.myUid())
                 .put("pid",android.os.Process.myPid()).put("status","RUNNING")
-                .put("selinuxContext",Files.readString(Path.of("/proc/self/attr/current")).trim());
-            for (String line : Files.readAllLines(Path.of("/proc/self/status")))
+                .put("selinuxContext",PortableIo.readString(Paths.get("/proc/self/attr/current")).trim());
+            for (String line : Files.readAllLines(Paths.get("/proc/self/status")))
                 if (line.startsWith("Seccomp:") || line.startsWith("NoNewPrivs:"))
                     report.put(line.split(":")[0],line.split(":")[1].trim());
-            Path nativeDir = Path.of(getApplicationInfo().nativeLibraryDir);
+            Path nativeDir = Paths.get(getApplicationInfo().nativeLibraryDir);
             for (String library : List.of("libproot.so","libproot-loader.so","libproot-loader32.so",
                     "libtalloc.so","libandroid-shmem.so","libfoldgpt-l2s-fixture.so"))
                 report.put(library,hash(nativeDir.resolve(library)));
@@ -74,7 +75,7 @@ public final class ProotStorageProbeService extends Service {
                 run(work,root,data,"generated",List.of("/probe","create"),checks);
                 requireEmpty(data);
                 // The exact production Java converter provisions this group.
-                Path source = data.resolve("a"); Files.writeString(source,"one\n");
+                Path source = data.resolve("a"); PortableIo.writeString(source,"one\n");
                 ProotHardlinkStorage.create(data,Map.of(source,List.of(data.resolve("b"))),new RootfsExtractor.Posix() {
                     public void chmod(Path path,int mode) throws IOException { throw new IOException("Unexpected chmod in storage conversion"); }
                     public void syncDirectory(Path path) throws IOException {
@@ -113,7 +114,7 @@ public final class ProotStorageProbeService extends Service {
         }
     }
     private void run(Path work,Path root,Path data,String name,List<String> command,JSONArray checks) throws Exception {
-        Path nativeDir=Path.of(getApplicationInfo().nativeLibraryDir), aliases=Files.createDirectories(work.resolve("native"));
+        Path nativeDir=Paths.get(getApplicationInfo().nativeLibraryDir), aliases=Files.createDirectories(work.resolve("native"));
         Path talloc=aliases.resolve("libtalloc.so.2");
         if(!Files.exists(talloc,LinkOption.NOFOLLOW_LINKS)) Files.createSymbolicLink(talloc,nativeDir.resolve("libtalloc.so"));
         Path scratch=Files.createDirectories(work.resolve("scratch"));
@@ -135,7 +136,7 @@ public final class ProotStorageProbeService extends Service {
             child.getOutputStream().close();
             if(!child.waitFor(30,TimeUnit.SECONDS)) throw new IOException("Guest probe timed out: "+name);
             if(Files.size(output)>65536) throw new IOException("Guest probe output exceeds bound");
-            String text=Files.readString(output);
+            String text=PortableIo.readString(output);
             checks.put(new JSONObject().put("name",name).put("exit",child.exitValue()).put("output",text));
             if(child.exitValue()!=0 || !text.contains("PASS")) throw new IOException("Guest probe failed: "+name+"; "+text);
         } finally {
@@ -147,7 +148,7 @@ public final class ProotStorageProbeService extends Service {
         try(var paths=Files.list(data)) { if(paths.findAny().isPresent()) throw new IOException("Final guest unlink left backing files"); }
     }
     private void cancelGuest(Path work,Path root,Path data,JSONArray checks) throws Exception {
-        Path nativeDir=Path.of(getApplicationInfo().nativeLibraryDir);
+        Path nativeDir=Paths.get(getApplicationInfo().nativeLibraryDir);
         String script="set -eu; trap '' TERM; echo $$ > /data/main; "
             +"/usr/bin/setsid /bin/sh -c 'set -eu; trap \"\" TERM; echo $$ > /data/detached; "
             +"/bin/sleep 30 & echo $! > /data/sleeper; touch /data/ready; wait' & wait";
@@ -170,9 +171,9 @@ public final class ProotStorageProbeService extends Service {
             if(!Files.exists(data.resolve("ready")) || !child.isAlive()) throw new IOException("Cancellation guest not ready");
             Map<String,String> before=new LinkedHashMap<>();
             for(String role:List.of("main","detached","sleeper")) {
-                String pid=Files.readString(data.resolve(role)).trim();
+                String pid=PortableIo.readString(data.resolve(role)).trim();
                 if(!pid.matches("[1-9][0-9]*")) throw new IOException("Invalid fixture PID");
-                String stat=Files.readString(Path.of("/proc",pid,"stat"));
+                String stat=PortableIo.readString(Paths.get("/proc",pid,"stat"));
                 String[] fields=stat.substring(stat.lastIndexOf(')')+2).split(" ");
                 if(fields[0].equals("Z")) throw new IOException("Fixture descendant already exited");
                 before.put(pid,fields[19]);
@@ -181,12 +182,12 @@ public final class ProotStorageProbeService extends Service {
             if(!child.waitFor(5,TimeUnit.SECONDS)) throw new IOException("PRoot SIGTERM did not finish");
             for(Map.Entry<String,String> record:before.entrySet()) {
                 try {
-                    String stat=Files.readString(Path.of("/proc",record.getKey(),"stat"));
+                    String stat=PortableIo.readString(Paths.get("/proc",record.getKey(),"stat"));
                     if(stat.substring(stat.lastIndexOf(')')+2).split(" ")[19].equals(record.getValue()))
                         throw new IOException("Fixture descendant remains after tracer exit");
                 } catch(NoSuchFileException gone) { /* The kernel reaped this actual process. */ }
             }
-            String log=Files.readString(output);
+            String log=PortableIo.readString(output);
             if(!log.contains("signal 15 received")) throw new IOException("PRoot cancellation handler not observed");
             checks.put(new JSONObject().put("name","public-Process.destroy-cancellation")
                 .put("descendantsReaped",before.size()).put("elapsedNanos",System.nanoTime()-start)
@@ -197,7 +198,7 @@ public final class ProotStorageProbeService extends Service {
         }
     }
     private static void write(Path work,JSONObject report) throws Exception {
-        Files.writeString(work.resolve("report.json"),report.toString(2));
+        PortableIo.writeString(work.resolve("report.json"),report.toString(2));
     }
     private static String hash(Path path) throws Exception {
         MessageDigest digest=MessageDigest.getInstance("SHA-256");

@@ -1,5 +1,6 @@
 package app.foldgpt.install;
 
+import app.foldgpt.shizukuexec.PortableIo;
 import android.content.Context;
 import android.system.*;
 import java.io.*;
@@ -74,7 +75,7 @@ public final class AndroidInactiveClientInstaller {
             copyVerified(archive,input.resolve("package.deb"),descriptor.sha256,descriptor.bytes,descriptor.bytes,false);
             writeNew(input.resolve("descriptor.json"),(descriptor.json().toString()+"\n").getBytes(StandardCharsets.UTF_8));
             sync(input); sync(work);
-            Path nativeDirectory=Path.of(context.getApplicationInfo().nativeLibraryDir);
+            Path nativeDirectory=Paths.get(context.getApplicationInfo().nativeLibraryDir);
             for(String name:List.of("libproot.so","libproot-loader.so","libproot-loader32.so","libtalloc.so","libandroid-shmem.so")) {
                 if(!Files.isRegularFile(nativeDirectory.resolve(name),LinkOption.NOFOLLOW_LINKS))
                     throw new IOException("Android-verified APK native installation component is missing");
@@ -145,7 +146,7 @@ public final class AndroidInactiveClientInstaller {
     private static byte[] readOwned(Path path,int limit) throws IOException {
         regular(path);
         try(InputStream stream=Files.newInputStream(path,LinkOption.NOFOLLOW_LINKS)) {
-            byte[] data=stream.readNBytes(limit+1); if(data.length>limit) throw new IOException("Inactive client report too large"); return data;
+            byte[] data=PortableIo.readNBytes(stream,limit+1); if(data.length>limit) throw new IOException("Inactive client report too large"); return data;
         }
     }
     private static StructStat regular(Path path) throws IOException {

@@ -17,6 +17,7 @@ import android.widget.TextView;
 import app.foldgpt.shizukuexec.ExecutorService;
 import app.foldgpt.shizukuexec.IExecutorService;
 import app.foldgpt.shizukuexec.IExecutorSession;
+import app.foldgpt.shizukuexec.PortableIo;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
@@ -213,7 +214,7 @@ public final class QualificationActivity extends Activity {
                 response(input, frames, 1);
                 send(output, new JSONObject("{\"method\":\"initialized\"}"));
                 byte[] request;
-                try (InputStream asset = getAssets().open("foldgpt-kernel-request.json")) { request = asset.readAllBytes(); }
+                try (InputStream asset = getAssets().open("foldgpt-kernel-request.json")) { request = PortableIo.readNBytes(asset, Integer.MAX_VALUE); }
                 JSONObject start = new JSONObject(new String(request, StandardCharsets.UTF_8));
                 if (cancelRequested) throw new IllegalStateException("Qualification admission was cancelled before process/start");
                 send(output, start); response(input, frames, start.getInt("id"));
@@ -235,8 +236,8 @@ public final class QualificationActivity extends Activity {
                     (chunk.getString("stream").equals("stdout") ? stdout : stderr).write(bytes);
                     if (stdout.size() + stderr.size() > 8192) throw new IllegalStateException("Worker output exceeds bound");
                 }
-                String observed = stdout.toString(StandardCharsets.UTF_8);
-                result.put("stdout", observed).put("stderr", stderr.toString(StandardCharsets.UTF_8));
+                String observed = stdout.toString(StandardCharsets.UTF_8.name());
+                result.put("stdout", observed).put("stderr", stderr.toString(StandardCharsets.UTF_8.name()));
                 JSONObject proofs = new JSONObject(observed);
                 Set<String> flags = Set.of("success", "memoryRead", "memoryWrite", "pidfdGetfd", "sharedOffset",
                     "privateReadDenied", "protectedWriteDenied", "rawChdirDenied", "networkDenied", "ioctlDenied", "binderDenied",
@@ -285,7 +286,7 @@ public final class QualificationActivity extends Activity {
             if (bytes.size() >= 65536) throw new IllegalStateException("RPC frame exceeds bound"); bytes.write(value);
         }
         if (value == -1) throw new IllegalStateException("RPC transport ended before a complete response");
-        return new JSONObject(bytes.toString(StandardCharsets.UTF_8));
+        return new JSONObject(bytes.toString(StandardCharsets.UTF_8.name()));
     }
     private static JSONObject response(InputStream input, JSONArray frames, int id) throws Exception {
         for (int i = 0; i < 128; ++i) {

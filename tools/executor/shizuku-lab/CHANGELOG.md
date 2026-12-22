@@ -6,6 +6,8 @@
   and raised floors in `../dependency-floors.gradle`; `gradle/verification-metadata.xml`
   regenerated and checked against Google Maven and Maven Central. The Unified Test
   Platform, gRPC and Netty entries are gone: these builds no longer resolve them.
+- Replace calls that need Android 13 or newer (`ByteArrayOutputStream.toString(Charset)`)
+  with equivalents available from the declared `minSdk` 30.
 
 ## 2026-11-03
 

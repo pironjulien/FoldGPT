@@ -131,7 +131,7 @@ public final class AndroidInactivePreparation {
         }
         Path files=context.getFilesDir().toPath(),noBackup=context.getNoBackupFilesDir().toPath();
         Storage storage=new Storage(); storage.managedDirectory(files); storage.managedDirectory(noBackup);
-        Path nativeDirectory=Path.of(context.getApplicationInfo().nativeLibraryDir);
+        Path nativeDirectory=Paths.get(context.getApplicationInfo().nativeLibraryDir);
         String nativeDigest=nativeDescriptor(nativeDirectory);
         Path encrypted=noBackup.resolve("foldgpt-keyring/keyring-password.v1");
         Path pendingImport=noBackup.resolve("foldgpt-keyring/keyring-password.import");

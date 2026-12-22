@@ -17,6 +17,7 @@ import android.widget.TextView;
 import app.foldgpt.shizukuexec.ExecutorService;
 import app.foldgpt.shizukuexec.IExecutorService;
 import app.foldgpt.shizukuexec.IExecutorSession;
+import app.foldgpt.shizukuexec.PortableIo;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
@@ -193,7 +194,7 @@ public final class RuntimeQualificationActivity extends Activity {
             if (cancelRequested) throw new IllegalStateException("Qualification admission was cancelled during preflight");
             JSONObject plan;
             try (InputStream asset = getAssets().open("foldgpt-runtime-requests.json")) {
-                plan = RuntimeContract.resolveRequests(asset.readAllBytes(), nativeDirectory, profile);
+                plan = RuntimeContract.resolveRequests(PortableIo.readNBytes(asset, Integer.MAX_VALUE), nativeDirectory, profile);
             }
             nativeOpenAttempted = true;
             session = service.open(owner);
@@ -268,7 +269,7 @@ public final class RuntimeQualificationActivity extends Activity {
             if (bytes.size() >= 65536) throw new IllegalStateException("RPC frame exceeds bound"); bytes.write(value);
         }
         if (value == -1) throw new IllegalStateException("RPC transport ended before a complete response");
-        return new JSONObject(bytes.toString(StandardCharsets.UTF_8));
+        return new JSONObject(bytes.toString(StandardCharsets.UTF_8.name()));
     }
     private static JSONObject response(InputStream input, JSONArray frames, int id) throws Exception {
         for (int i = 0; i < 128; ++i) {

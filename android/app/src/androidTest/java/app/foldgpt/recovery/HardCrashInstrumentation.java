@@ -1,5 +1,6 @@
 package app.foldgpt.recovery;
 
+import app.foldgpt.shizukuexec.PortableIo;
 import android.app.ActivityManager;
 import android.app.ActivityOptions;
 import android.app.Instrumentation;
@@ -23,7 +24,7 @@ public final class HardCrashInstrumentation extends Instrumentation {
         for (byte value : MessageDigest.getInstance("SHA-256").digest(bytes)) out.append(String.format("%02x", value & 255));
         return out.toString();
     }
-    private static JSONObject json(File file) throws Exception { return new JSONObject(Files.readString(file.toPath())); }
+    private static JSONObject json(File file) throws Exception { return new JSONObject(PortableIo.readString(file.toPath())); }
     private static void require(boolean value, String message) { if (!value) throw new IllegalStateException(message); }
     private JSONObject waitReady(File files, int oldBroker, long deadline) throws Exception {
         while (SystemClock.elapsedRealtime() < deadline) {
@@ -68,7 +69,7 @@ public final class HardCrashInstrumentation extends Instrumentation {
             String digest = hash(original);
             result.put("oldBroker", broker).put("oldRuntime", runtime).put("oldMarkerSha256", digest)
                     .put("markerDevice", identity.st_dev).put("markerInode", identity.st_ino);
-            Files.writeString(output.toPath(), result.toString(2));
+            PortableIo.writeString(output.toPath(), result.toString(2));
             // Abruptly kill the owner before its Java parent, leaving no chance
             // to remove its marker on control-pipe EOF. Android owns group exit.
             // No marker, project, preference or history file is repaired here.
@@ -99,7 +100,7 @@ public final class HardCrashInstrumentation extends Instrumentation {
             try { result.put("success", false).put("error", error.toString()); } catch (Exception ignored) { }
             summary.putString("result", "FAIL: " + error);
         } finally {
-            try { Files.writeString(output.toPath(), result.toString(2)); }
+            try { PortableIo.writeString(output.toPath(), result.toString(2)); }
             catch (Exception error) { summary.putString("writeError", error.toString()); }
             finish(result.optBoolean("success") ? -1 : 0, summary);
         }

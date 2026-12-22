@@ -178,7 +178,7 @@ final class FixedProbe {
             } catch (Exception ignored) { complete = false; }
         }
         String snapshot() {
-            synchronized (buffer) { return buffer.toString(StandardCharsets.UTF_8); }
+            synchronized (buffer) { return new String(buffer.toByteArray(), StandardCharsets.UTF_8); }
         }
     }
 }

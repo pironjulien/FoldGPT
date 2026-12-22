@@ -27,12 +27,14 @@ chmod 755 "$work"
 mkdir "$work/classes" "$work/sources"
 cp "$repo/android/app/src/main/java/app/foldgpt/install/"*.java "$work/sources/"
 cp "$repo/android/app/src/test/java/app/foldgpt/install/"*.java "$work/sources/"
+cp "$repo/tools/executor/shizuku-service/transport/src/main/java/app/foldgpt/shizukuexec/PortableIo.java" "$work/sources/"
 cp "$repo/tools/install/transaction/run-jvm-tests.sh" "$work/sources/"
 java -version 2> "$work/java-version.txt"
 uname -a > "$work/kernel.txt"
 javac -cp "$deps/*" -d "$work/classes" "$work/sources/RootfsExtractor.java" \
   "$work/sources/RootfsTransaction.java" "$work/sources/RootfsTransactionTest.java" \
   "$work/sources/ProotHardlinkStorage.java" \
+  "$work/sources/PortableIo.java" \
   "$work/sources/GuestIdentity.java" "$work/sources/GuestIdentityTest.java" \
   "$work/sources/GuestAccountProvisioner.java" "$work/sources/GuestAccountProvisionerTest.java" \
   "$work/sources/InactivePreparationJournal.java" "$work/sources/InactivePreparationJournalTest.java" \

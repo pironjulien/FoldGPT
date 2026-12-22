@@ -8,9 +8,11 @@ import android.content.Intent;
 import android.os.IBinder;
 import android.system.Os;
 import android.util.Log;
+import app.foldgpt.shizukuexec.PortableIo;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.security.MessageDigest;
 import java.util.concurrent.TimeUnit;
@@ -42,7 +44,7 @@ public final class ContextProbeService extends Service {
                 evidence=Files.createTempDirectory(getFilesDir().toPath(),"probe-");
                 Os.chmod(evidence.toString(),0700);
                 JSONObject inventory=new JSONObject(new String(asset("inventory.json",2097152),java.nio.charset.StandardCharsets.UTF_8));
-                Path nativeRoot=Path.of(getApplicationInfo().nativeLibraryDir).toRealPath();
+                Path nativeRoot=Paths.get(getApplicationInfo().nativeLibraryDir).toRealPath();
                 JSONObject libraries=inventory.getJSONObject("libraries");
                 for(java.util.Iterator<String> names=libraries.keys();names.hasNext();) {
                     String name=names.next();
@@ -70,11 +72,11 @@ public final class ContextProbeService extends Service {
                     Os.symlink(nativeRoot.resolve(library).toString(),destination.toString());
                 }
                 JSONObject identity=new JSONObject().put("pid",android.os.Process.myPid()).put("uid",android.os.Process.myUid())
-                    .put("status",Files.readString(Path.of("/proc/self/status"))).put("packageName",getPackageName())
-                    .put("cgroup",Files.readString(Path.of("/proc/self/cgroup"))).put("meminfo",Files.readString(Path.of("/proc/meminfo")));
-                Files.writeString(evidence.resolve("java-identity.json"),identity.toString(2),StandardOpenOption.CREATE_NEW);
-                Files.writeString(evidence.resolve("inventory.json"),inventory.toString(2),StandardOpenOption.CREATE_NEW);
-                Files.writeString(getFilesDir().toPath().resolve("latest.txt"),evidence.getFileName().toString()+"\n");
+                    .put("status",PortableIo.readString(Paths.get("/proc/self/status"))).put("packageName",getPackageName())
+                    .put("cgroup",PortableIo.readString(Paths.get("/proc/self/cgroup"))).put("meminfo",PortableIo.readString(Paths.get("/proc/meminfo")));
+                PortableIo.writeString(evidence.resolve("java-identity.json"),identity.toString(2),StandardOpenOption.CREATE_NEW);
+                PortableIo.writeString(evidence.resolve("inventory.json"),inventory.toString(2),StandardOpenOption.CREATE_NEW);
+                PortableIo.writeString(getFilesDir().toPath().resolve("latest.txt"),evidence.getFileName().toString()+"\n");
                 ProcessBuilder builder=new ProcessBuilder(nativeRoot.resolve("libfoldgpt_python_cli.so").toString(),
                     "-B","-s",evidence.resolve("probe.py").toString());
                 builder.directory(evidence.toFile()); builder.environment().clear();
@@ -89,22 +91,22 @@ public final class ContextProbeService extends Service {
                 child.getOutputStream().close();
                 if(!child.waitFor(90,TimeUnit.SECONDS)) {
                     retained=true;
-                    Files.writeString(evidence.resolve("android-timeout.txt"),"FAIL: diagnostic owner retained; no forced kill or claimed cleanup\n",StandardOpenOption.CREATE_NEW);
+                    PortableIo.writeString(evidence.resolve("android-timeout.txt"),"FAIL: diagnostic owner retained; no forced kill or claimed cleanup\n",StandardOpenOption.CREATE_NEW);
                     Log.e("FoldGPT-ContextProbe","TIMEOUT owner retained evidence="+evidence);
                     return;
                 }
                 boolean success=false;
                 if(Files.isRegularFile(evidence.resolve("report.json"))) {
-                    JSONObject report=new JSONObject(Files.readString(evidence.resolve("report.json")));
+                    JSONObject report=new JSONObject(PortableIo.readString(evidence.resolve("report.json")));
                     success=child.exitValue()==0 && report.optBoolean("passed",false) && !report.optBoolean("ownershipRetained",true);
                 }
                 JSONObject done=new JSONObject().put("passed",success).put("processExit",child.exitValue()).put("pythonReaped",true).put("evidence",evidence.toString());
-                Files.writeString(evidence.resolve("android-completion.json"),done.toString(2),StandardOpenOption.CREATE_NEW);
+                PortableIo.writeString(evidence.resolve("android-completion.json"),done.toString(2),StandardOpenOption.CREATE_NEW);
                 Log.i("FoldGPT-ContextProbe","COMPLETE exit="+child.exitValue()+" evidence="+evidence);
             } catch(Exception error) {
                 if(child!=null && child.isAlive())retained=true;
                 Log.e("FoldGPT-ContextProbe","FAIL evidence="+evidence,error);
-                if(evidence!=null)try{Files.writeString(evidence.resolve("android-failure.txt"),error.toString(),StandardOpenOption.CREATE_NEW);}catch(Exception ignored){}
+                if(evidence!=null)try{PortableIo.writeString(evidence.resolve("android-failure.txt"),error.toString(),StandardOpenOption.CREATE_NEW);}catch(Exception ignored){}
             } finally {
                 if(!retained) {running=false;stopForeground(STOP_FOREGROUND_REMOVE);stopSelf();}
             }
@@ -113,7 +115,7 @@ public final class ContextProbeService extends Service {
     }
     private byte[] asset(String name,int maximum)throws Exception{
         try(InputStream input=getAssets().open(name)){
-            byte[] data=input.readNBytes(maximum+1);
+            byte[] data=PortableIo.readNBytes(input,maximum+1);
             if(data.length>maximum)throw new IllegalStateException("Asset too large");
             return data;
         }

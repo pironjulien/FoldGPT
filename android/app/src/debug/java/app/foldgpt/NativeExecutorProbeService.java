@@ -1,5 +1,6 @@
 package app.foldgpt;
 
+import app.foldgpt.shizukuexec.PortableIo;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -14,6 +15,7 @@ import android.util.Log;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.concurrent.TimeUnit;
 
@@ -61,7 +63,7 @@ public final class NativeExecutorProbeService extends Service {
                 inputs.python(python);
                 Files.createDirectory(evidence.resolve("home"));
                 Files.createDirectory(evidence.resolve("tmp"));
-                Path nativeRoot=Path.of(getApplicationInfo().nativeLibraryDir).toRealPath();
+                Path nativeRoot=Paths.get(getApplicationInfo().nativeLibraryDir).toRealPath();
                 Path guestRoot=getFilesDir().toPath().resolve("debian").toRealPath();
                 if(!Files.isDirectory(guestRoot)) throw new IOException("Installed guest runtime is absent");
                 for(String name:new String[]{"libfoldgpt_python.so","libfoldgpt-native-process-runner.so",
@@ -90,7 +92,7 @@ public final class NativeExecutorProbeService extends Service {
                 if(!process.waitFor(240,TimeUnit.SECONDS)) throw new IOException("Composite diagnostic exceeded deadline");
                 if(process.exitValue()!=0 || !Files.isRegularFile(evidence.resolve("report.json")))
                     throw new IOException("Composite diagnostic failed: exit="+process.exitValue());
-                Files.writeString(evidence.resolve("android-completion.txt"),"PASS uid="+android.os.Process.myUid()+"\n",StandardOpenOption.CREATE_NEW);
+                PortableIo.writeString(evidence.resolve("android-completion.txt"),"PASS uid="+android.os.Process.myUid()+"\n",StandardOpenOption.CREATE_NEW);
                 Log.i("FoldGPT-NativeExecutor","PASS evidence="+evidence);
             } catch(Exception error) {
                 Log.e("FoldGPT-NativeExecutor","FAIL evidence="+evidence,error);

@@ -1,5 +1,6 @@
 package app.foldgpt;
 
+import app.foldgpt.shizukuexec.PortableIo;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -13,7 +14,6 @@ import android.util.Log;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
@@ -63,7 +63,7 @@ public final class NativeFilesRpcProbeService extends Service {
                     File target = new File(sources, relative);
                     Files.createDirectories(target.getParentFile().toPath());
                     try (InputStream input = getAssets().open("native-files-rpc/" + relative)) {
-                        byte[] bytes = input.readNBytes(1048577);
+                        byte[] bytes = PortableIo.readNBytes(input,1048577);
                         if (bytes.length > 1048576) throw new IOException("APK diagnostic source exceeds bound");
                         Files.write(target.toPath(), bytes, StandardOpenOption.CREATE_NEW);
                     }
@@ -94,9 +94,9 @@ public final class NativeFilesRpcProbeService extends Service {
                 int originalExit = process.exitValue();
                 if (originalExit != 0 || !new File(evidence, "report.json").isFile())
                     throw new IOException("Native file RPC fixture failed: exit=" + originalExit);
-                Files.writeString(new File(evidence, "android-completion.txt").toPath(),
+                PortableIo.writeString(new File(evidence, "android-completion.txt").toPath(),
                     "PASS uid=" + android.os.Process.myUid() + " pid=" + android.os.Process.myPid() + "\n",
-                    StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW);
+                    StandardOpenOption.CREATE_NEW);
                 Log.i("FoldGPT-FileRpcProbe", "PASS; evidence=" + evidence.getPath());
             } catch (Exception error) {
                 Log.e("FoldGPT-FileRpcProbe", "FAIL; evidence=" + (evidence == null ? "not-created" : evidence.getPath()), error);

@@ -91,7 +91,7 @@ public final class ProbeService extends IQualificationService.Stub {
                 output.write(bytes, 0, count);
             }
             result.put("ok", true);
-            result.put("text", output.toString(StandardCharsets.UTF_8).replace('\0', ' ').trim());
+            result.put("text", output.toString(StandardCharsets.UTF_8.name()).replace('\0', ' ').trim());
         } catch (Exception error) {
             result.put("ok", false);
             result.put("error", error.getClass().getSimpleName() + ": " + error.getMessage());

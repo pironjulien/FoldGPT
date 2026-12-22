@@ -19,6 +19,7 @@ mkdir "$work/classes" "$work/sources"
 for name in RootfsExtractor RootfsTransaction ProotHardlinkStorage GuestIdentity GuestAccountProvisioner InactiveIntegrationBundle InactiveIntegrationInstaller; do
   cp "$repo/android/app/src/main/java/app/foldgpt/install/$name.java" "$work/sources/"
 done
+cp "$repo/tools/executor/shizuku-service/transport/src/main/java/app/foldgpt/shizukuexec/PortableIo.java" "$work/sources/"
 for name in RootfsTransactionTest InactiveIntegrationInstallerTest InactiveIntegrationRevisionTest InactiveIntegrationRealArchiveCheck; do
   cp "$repo/android/app/src/test/java/app/foldgpt/install/$name.java" "$work/sources/"
 done

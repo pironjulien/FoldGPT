@@ -1,5 +1,6 @@
 package app.foldgpt.install;
 
+import app.foldgpt.shizukuexec.PortableIo;
 import android.app.*;
 import android.content.*;
 import android.os.*;
@@ -43,8 +44,8 @@ public final class GuestAccountProbeService extends Service {
             Path files=base.resolve("files"); privateDirectory(files);
             evidence=base.resolve("report.json");
             report.put("status","RUNNING").put("uid",android.os.Process.myUid()).put("gid",Os.getgid())
-                .put("selinuxContext",Files.readString(Path.of("/proc/self/attr/current")).trim()).put("activationAttempted",false);
-            Files.writeString(evidence,report.toString(2));
+                .put("selinuxContext",PortableIo.readString(Paths.get("/proc/self/attr/current")).trim()).put("activationAttempted",false);
+            PortableIo.writeString(evidence,report.toString(2));
             Context isolated=new ContextWrapper(this) { @Override public File getFilesDir() { return files.toFile(); } };
             Path root; GuestIdentity identity;
             try(RootfsTransaction transaction=AndroidRootfsTransaction.open(isolated,SPEC)) {
@@ -61,11 +62,11 @@ public final class GuestAccountProbeService extends Service {
                 if(Files.exists(files.resolve("debian"),LinkOption.NOFOLLOW_LINKS)) throw new IOException("Unexpected activation");
             }
             report.put("status","PASS");
-            Files.writeString(evidence,report.toString(2));
+            PortableIo.writeString(evidence,report.toString(2));
             Log.i("FoldGPT-AccountProbe","PASS evidence="+evidence);
         } catch(Exception failure) {
             Log.e("FoldGPT-AccountProbe","FAIL evidence="+evidence,failure);
-            try { report.put("status","FAIL").put("error",failure.toString()); if(evidence!=null) Files.writeString(evidence,report.toString(2)); }
+            try { report.put("status","FAIL").put("error",failure.toString()); if(evidence!=null) PortableIo.writeString(evidence,report.toString(2)); }
             catch(Exception reportError) { Log.e("FoldGPT-AccountProbe","Report failed",reportError); }
         } finally {
             java.lang.Process running=child;
@@ -76,7 +77,7 @@ public final class GuestAccountProbeService extends Service {
         }
     }
     private void runGuest(Path base,Path root,GuestIdentity identity,JSONObject report) throws Exception {
-        Path nativeDir=Path.of(getApplicationInfo().nativeLibraryDir);
+        Path nativeDir=Paths.get(getApplicationInfo().nativeLibraryDir);
         Path scratch=base.resolve("scratch"),aliases=base.resolve("native"); privateDirectory(scratch); privateDirectory(aliases);
         Path talloc=aliases.resolve("libtalloc.so.2");
         if(Files.exists(talloc,LinkOption.NOFOLLOW_LINKS)) {
@@ -97,7 +98,7 @@ public final class GuestAccountProbeService extends Service {
         child=builder.redirectErrorStream(true).redirectOutput(log.toFile()).start(); child.getOutputStream().close();
         if(!child.waitFor(30,TimeUnit.SECONDS)) throw new IOException("Guest identity execution timed out");
         if(Files.size(log)>65536) throw new IOException("Guest identity output exceeded bound");
-        String output=Files.readString(log);
+        String output=PortableIo.readString(log);
         if(child.exitValue()!=0 || !output.contains(identity.uid+"\n"+identity.gid+"\n") || !output.contains("PASS guest identity"))
             throw new IOException("Guest identity execution failed: "+output);
         report.put("guestOutput",output).put("guestExecuted",true);

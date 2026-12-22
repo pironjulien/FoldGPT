@@ -1,5 +1,6 @@
 package app.foldgpt.install;
 
+import app.foldgpt.shizukuexec.PortableIo;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -249,7 +250,7 @@ public final class RootfsProbeService extends Service {
         Path directory = Files.createTempDirectory(workspace, "link-time-");
         Path target = directory.resolve("target"), link = directory.resolve("link");
         try {
-            Files.writeString(target, "unchanged-target");
+            PortableIo.writeString(target, "unchanged-target");
             Files.setLastModifiedTime(target, java.nio.file.attribute.FileTime.fromMillis(123000));
             Files.createSymbolicLink(link, target.getFileName());
             NativeInstallFiles.setSymlinkModified(link, java.nio.file.attribute.FileTime.from(
@@ -257,7 +258,7 @@ public final class RootfsProbeService extends Service {
             StructStat targetStat = Os.lstat(target.toString()), linkStat = Os.lstat(link.toString());
             if (targetStat.st_mtim.tv_sec != 123 || targetStat.st_mtim.tv_nsec != 0
                     || linkStat.st_mtim.tv_sec != 456 || linkStat.st_mtim.tv_nsec != 123456789
-                    || !Files.readString(target).equals("unchanged-target"))
+                    || !PortableIo.readString(target).equals("unchanged-target"))
                 throw new IOException("Native link timestamp changed its target or lost precision");
             boolean rejected = false;
             try { NativeInstallFiles.setSymlinkModified(target, java.nio.file.attribute.FileTime.fromMillis(0)); }
