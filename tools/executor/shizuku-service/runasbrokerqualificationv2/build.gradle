@@ -24,7 +24,7 @@ android {
 }
 dependencies {
     implementation project(':transport')
-    compileOnly 'androidx.annotation:annotation:1.3.0'
+    compileOnly 'androidx.annotation:annotation:1.11.0'
 }
 
 def staged = rootProject.layout.projectDirectory.dir('build/runasbrokerqualification-v2/stage-r2')

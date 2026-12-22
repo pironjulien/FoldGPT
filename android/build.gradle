@@ -1,6 +1,6 @@
 buildscript {
     repositories { google(); mavenCentral() }
-    dependencies { classpath 'com.android.tools.build:gradle:9.3.1' }
+    dependencies { classpath 'com.android.tools.build:gradle:9.5.3' }
 }
 allprojects { repositories { google(); mavenCentral(); maven { url 'https://jitpack.io' } } }
 // Candidate builds select an inventoried X11 library explicitly. Its maintained

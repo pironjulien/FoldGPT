@@ -368,6 +368,6 @@ wsl.exe -e /usr/sbin/runuser -u nobody -- python3 /mnt/c/Dev/FoldGPT/tools/execu
 wsl.exe -e /usr/sbin/runuser -u nobody -- python3 /mnt/c/Dev/FoldGPT/tools/executor/shizuku-service/verify-bootstrap-host.py
 ```
 
-Use Gradle 9.7.1 and the installed Android SDK. The Gradle dependency hashes are
+Use Gradle 9.9.4 and the installed Android SDK. The Gradle dependency hashes are
 recorded in `gradle/verification-metadata.xml`; they are provenance from the
 resolved artifacts, not an independent signature claim.

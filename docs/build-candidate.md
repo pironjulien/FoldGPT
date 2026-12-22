@@ -5,7 +5,7 @@ It does not install anything on a phone or reconstruct a complete fresh Linux
 runtime. Fresh installation remains gated by the
 [daily-use qualification plan](daily-use-qualification.md).
 
-Use Python 3.11 or later, JDK 21, Gradle 9.7.1, Android SDK API 37, build-tools
+Use Python 3.11 or later, JDK 21, Gradle 9.9.4, Android SDK API 37, build-tools
 36.0.0, NDK 29.0.14206865 and CMake 3.22.1. Gradle source compatibility is Java 17.
 All staging and output belong under this checkout's `work/` or `downloads/`.
 The script works with explicit Windows or POSIX paths; no developer account,

@@ -45,7 +45,7 @@ target APK being unchanged.
 
 ## Windows build
 
-Java 21, Android SDK 37/NDK 29.0.14206865, Gradle 9.7.1, preserved key provided
+Java 21, Android SDK 37/NDK 29.0.14206865, Gradle 9.9.4, preserved key provided
 by `tools/recovery/android-signing.gradle`.
 
 ```powershell

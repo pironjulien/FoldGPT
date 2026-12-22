@@ -5,7 +5,7 @@ PRoot runtime, X11 library, frozen transport and debug fixtures. It does not
 rebuild those dependencies, install a Linux rootfs or contact a device. A public
 clone still needs these separate inputs; this is not a clean-install claim.
 
-Python 3.11+ is required. Select an installed JDK 21, Gradle 9.7.1, Android SDK
+Python 3.11+ is required. Select an installed JDK 21, Gradle 9.9.4, Android SDK
 API 37, NDK 29.0.14206865, CMake 3.22.1 and an exact build-tools version. The
 script accepts native Windows and Linux toolchains. Use the actual API directory
 name (`android-37` or `android-37.0`). No environment-specific default locates
@@ -24,7 +24,7 @@ python -B tools/runtime/build-production-candidate.py record-inputs \
   --debug-jni /path/to/debug-jni \
   --debug-assets /path/to/python-debug-assets \
   --sdk /path/to/android-sdk --sdk-platform android-37.0 \
-  --jdk /path/to/jdk-21 --gradle /path/to/gradle-9.7.1/bin/gradle \
+  --jdk /path/to/jdk-21 --gradle /path/to/gradle-9.9.4/bin/gradle \
   --build-tools 36.0.0 --output work/candidate-inputs/inputs.json
 ```
 

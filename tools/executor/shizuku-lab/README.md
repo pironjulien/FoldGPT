@@ -46,9 +46,9 @@ This context-only APK does not address the later worker confinement contract.
 ## Build on the PC
 
 Prerequisites to install on the contributor's machine: Java 21, Android SDK API 37,
-Android Gradle Plugin 9.3.1, Gradle 9.7.1. The project is independent of the
+Android Gradle Plugin 9.5.3, Gradle 9.9.4. The project is independent of the
 existing FoldGPT Android build. Configure `JAVA_HOME` and `ANDROID_HOME` for your
-installation and put the Gradle 9.7.1 `bin` directory on `PATH`.
+installation and put the Gradle 9.9.4 `bin` directory on `PATH`.
 
 ```powershell
 gradle --no-daemon :app:assembleDebug

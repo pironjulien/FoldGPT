@@ -4,13 +4,13 @@
 // Substitution happens before resolution: the vulnerable versions are never
 // fetched, so they never enter gradle/verification-metadata.xml either.
 def floors = [
-    'io.netty'                     : '4.1.140.Final',
-    'org.bouncycastle'             : '1.86',
-    'org.jetbrains.kotlin'         : '2.4.21',
+    'io.netty'                     : '4.1.142.Final',
+    'org.bouncycastle'             : '1.87',
+    'org.jetbrains.kotlin'         : '2.5.0',
     'com.google.guava:guava'       : '33.8.0-jre',
     'org.bitbucket.b_c:jose4j'     : '0.9.7',
     'org.jdom:jdom2'               : '2.0.6.1',
-    'org.apache.commons:commons-lang3'      : '3.21.0',
+    'org.apache.commons:commons-lang3'      : '3.22.0',
     'org.apache.httpcomponents:httpclient'  : '4.5.14',
 ]
 

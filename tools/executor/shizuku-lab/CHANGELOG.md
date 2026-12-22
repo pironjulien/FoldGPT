@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-22
+
+- Android Gradle Plugin 9.5.3, Gradle 9.9.4, compile-only `androidx.annotation` 1.11.0
+  and raised floors in `../dependency-floors.gradle`; `gradle/verification-metadata.xml`
+  regenerated and checked against Google Maven and Maven Central. The Unified Test
+  Platform, gRPC and Netty entries are gone: these builds no longer resolve them.
+
 ## 2026-11-03
 
 - Build-tool dependency security floors applied from `../dependency-floors.gradle`;

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-22 — Build tools and dependencies updated
+
+- Android Gradle Plugin 9.3.1 → 9.5.3 (main host, Shizuku lab and service) and Gradle 9.7.1 → 9.9.4 in the
+  build documentation. The vendored Termux:X11 build files keep the versions of their upstream base.
+- `tools/executor/dependency-floors.gradle`: Netty 4.1.142, Bouncy Castle 1.87, Kotlin 2.5.0,
+  commons-lang3 3.22.0; both `gradle/verification-metadata.xml` files regenerated.
+- Shizuku lab/service: compile-only `androidx.annotation` 1.3.0 → 1.11.0.
+- Host test dependency `websockets` 15.0.1 → 17.4 (memory-exhaustion fix), hashes regenerated; needs Python 3.11+.
+
 ## 2026-11-03 — Vulnerable build-tool dependencies removed
 
 - Shizuku lab/service Gradle builds: security floors in `tools/executor/dependency-floors.gradle`

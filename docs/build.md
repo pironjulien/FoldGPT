@@ -39,8 +39,8 @@ The checked-in build configuration currently selects:
 | Input | Version or requirement |
 | --- | --- |
 | Java | JDK 21 for the existing build workflow; Java source compatibility 17 |
-| Gradle | 9.7.1 used by the development workflow; no root Gradle wrapper included |
-| Android Gradle Plugin | 9.3.1 |
+| Gradle | 9.9.4 used by the development workflow; no root Gradle wrapper included |
+| Android Gradle Plugin | 9.5.3 |
 | Android SDK | Compile/target API 37; minimum API 30 |
 | Android NDK | 29.0.14206865 (r29) |
 | CMake | 3.22.1 for the Android Gradle build |
