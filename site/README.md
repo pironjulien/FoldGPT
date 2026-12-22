@@ -1,8 +1,8 @@
 # FoldGPT showcase
 
-The public product page lives at **[julienpiron.fr/foldgpt/](https://julienpiron.fr/foldgpt/)** as part of the julienpiron.fr portfolio. This directory mirrors that page's static source so contributors can inspect and improve it alongside FoldGPT.
+The public product page lives at **[julienpiron.fr/foldgpt/](https://julienpiron.fr/foldgpt/)** as part of the julienpiron.fr portfolio. This directory is a snapshot of that page's static source, taken on 2026-09-11, so contributors can inspect and improve it alongside FoldGPT.
 
-The mirror follows the portfolio's FoldGPT source, including the julienpiron.fr branding and social preview metadata. It removes a trailing empty line from `app.js`; executable content is unchanged.
+The snapshot includes the julienpiron.fr branding and social preview metadata. The live page has changed since (text, scripts and image formats): the portfolio's version is the current one.
 
 ## Contents
 
@@ -20,6 +20,6 @@ The handset is a 3D visualization using an authentic Fold capture on the inner d
 
 The page is served under `/foldgpt/`. Absolute asset paths deliberately target that route. The portfolio supplies `/js/locale.js` and its shared fonts under `/fonts/`; its localization process produces the English route at `/en/foldgpt/`. Both routes select the visitor's preferred browser language automatically and preserve query strings and section links. English is the fallback and the `x-default` search language.
 
-To integrate changes, place these page files at the portfolio's `foldgpt/` route and run the portfolio's own localization, validation, and deployment workflow. This source mirror does not contain portfolio credentials, a separate hosting project, or an independent deployment pipeline. The portfolio remains the deployment source of truth.
+To integrate changes, place these page files at the portfolio's `foldgpt/` route and run the portfolio's own localization, validation, and deployment workflow. This source snapshot does not contain portfolio credentials, a separate hosting project, or an independent deployment pipeline. The portfolio remains the deployment source of truth.
 
-Submit proposed improvements through the [FoldGPT contribution workflow](../CONTRIBUTING.md). Keep the mirror aligned with the production page and preserve the provenance and privacy masks of the three public captures.
+Submit proposed improvements through the [FoldGPT contribution workflow](../CONTRIBUTING.md). Check the production page before proposing a change, and preserve the provenance and privacy masks of the three public captures.

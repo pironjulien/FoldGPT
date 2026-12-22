@@ -16,7 +16,7 @@ work/host-venv/bin/python -m pip install --require-hashes -r tools/ci/requiremen
 work/host-venv/bin/python tools/ci/run-host-tests.py
 ```
 
-The runner selects 26 suites, prints the actual collection count for each and
+The runner prints the actual collection count for each suite and
 rejects empty collections. Each suite runs in a fresh process to isolate local
 imports. To run one suite:
 

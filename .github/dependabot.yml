@@ -1,4 +1,5 @@
-# Dependabot: weekly updates of the pinned GitHub Actions (SHA + version comment) and of the project's dependencies.
+# Dependabot: weekly updates of the pinned GitHub Actions (SHA + version comment) only.
+# The project's own dependencies (Python packages, Gradle plugins) are not covered: they are updated by hand.
 # A 7-day cooldown lets a compromised release be caught before it is proposed (zizmor dependabot-cooldown).
 version: 2
 updates:
