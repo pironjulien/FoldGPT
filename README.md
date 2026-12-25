@@ -27,7 +27,7 @@ Your projects and tools on the phone. No root or bootloader unlock required.
 <br><sub>Codex on the Fold, with account details anonymized · <a href="https://julienpiron.fr/foldgpt/#captures">explore the gallery</a> · <a href="site/assets/MEDIA-NOTICES.md">image credits</a></sub>
 </div>
 
-## ⏸️ Status: experiment complete, project paused
+## 🏁 Status: experiment complete, project paused
 
 **It works: ChatGPT Desktop and Codex ran locally on a Galaxy Z Fold 8, without root.** It is not a complete, unrestricted
 Codex, and the main obstacles are in the phone and the client, not in this code:
