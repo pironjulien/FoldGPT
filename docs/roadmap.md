@@ -1,6 +1,9 @@
 # Roadmap
 
-The immediate objective is **stable, restartable, installable**. Work proceeds in
+> **Paused since 2026-12-25.** The experiment succeeded; the limits that remain come mostly from the phone and the client
+> ([status](../README.md#-status-experiment-complete-project-paused)). The milestones below are what a restart would take up.
+
+The objective of a restart is **stable, restartable, installable**, in
 this order; new visual effects, DeX, second-screen, Remote and multi-agent
 capabilities are deferred. Milestones are acceptance criteria, not release dates.
 
@@ -44,7 +47,7 @@ environment and proprietary desktop client as separate transitions.
 **Exit:** the update matrix records supported transitions, preserved projects and
 recoverable failures. The fresh-install transaction is not reused as an updater.
 
-## Active track (Q4 2026): OpenAI Codex upstream alignment & automated verification
+## Not started: OpenAI Codex upstream alignment & automated verification
 
 - **Codex API & Desktop integration**: Validate session bridge and tokens against latest OpenAI runtime releases.
 - **Automated test matrix**: GitHub Actions runner qualification for ARM64 Linux PRoot syscall emulation under Android 15/16.

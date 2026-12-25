@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-25 — Project paused
+
+- The README, roadmap and FAQ say that the experiment is complete and the project paused, which limits remain and what
+  would restart it. No code change.
+
 ## 2026-12-22 — Build tools and dependencies updated
 
 - Android Gradle Plugin 9.3.1 → 9.5.3 (main host, Shizuku lab and service) and Gradle 9.7.1 → 9.9.4 in the

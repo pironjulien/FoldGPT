@@ -1,5 +1,9 @@
 # Frequently asked questions
 
+## Is the project still active?
+
+It is paused. The experiment works, but the phone sets limits that software alone does not remove. See the [status](../README.md#-status-experiment-complete-project-paused).
+
 ## What is FoldGPT?
 
 An independent Android host that runs the Linux ARM64 ChatGPT desktop client on a Galaxy Z Fold, with the desktop Codex interface and local project tools. See the [product overview](overview.md).

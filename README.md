@@ -10,6 +10,7 @@ ChatGPT Desktop and Codex on your Galaxy Z Fold: the Linux ARM64 desktop client,
 Your projects and tools on the phone. No root or bootloader unlock required.
 
 [![Source alpha](https://img.shields.io/badge/release-v0.2.0--alpha.1-D7B56D?style=flat-square)](https://github.com/pironjulien/FoldGPT/releases/tag/v0.2.0-alpha.1)
+[![Status: paused](https://img.shields.io/badge/status-paused-58616E?style=flat-square)](#-status-experiment-complete-project-paused)
 [![Public checks](https://img.shields.io/github/actions/workflow/status/pironjulien/FoldGPT/public-checks.yml?branch=main&style=flat-square&label=public%20checks)](https://github.com/pironjulien/FoldGPT/actions/workflows/public-checks.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/pironjulien/FoldGPT/badge)](https://scorecard.dev/viewer/?uri=github.com/pironjulien/FoldGPT)
 [![Stars](https://img.shields.io/github/stars/pironjulien/FoldGPT?style=flat-square&color=D7B56D)](https://github.com/pironjulien/FoldGPT)
@@ -25,6 +26,20 @@ Your projects and tools on the phone. No root or bootloader unlock required.
 <a href="https://julienpiron.fr/foldgpt/#captures"><img src="site/assets/codex-desktop-anonymized.png" width="820" alt="Codex on FoldGPT, with account details anonymized"></a>
 <br><sub>Codex on the Fold, with account details anonymized · <a href="https://julienpiron.fr/foldgpt/#captures">explore the gallery</a> · <a href="site/assets/MEDIA-NOTICES.md">image credits</a></sub>
 </div>
+
+## ⏸️ Status: experiment complete, project paused
+
+**It works: ChatGPT Desktop and Codex ran locally on a Galaxy Z Fold 8, without root.** It is not a complete, unrestricted
+Codex, and the main obstacles are in the phone and the client, not in this code:
+
+- **Android's process budget.** 32 monitored child processes for all apps together: Android can stop the runtime in the middle of a task.
+- **No Linux virtual machine on this phone.** The cleaner route, a real Linux in Android's own virtual machine, needs a kind of
+  VM the Fold 8's Snapdragon chip [does not offer](https://androidauthority.com/samsung-galaxy-z-fold-8-flip-8-linux-terminal-support-3688560). FoldGPT therefore relies on PRoot, which is slower and gives no Linux sandbox.
+- **A client that moves.** The adapter fits one recognized version of the desktop client; each new one needs a review.
+
+**What would restart it:** a Fold able to run that virtual machine, which [newer Snapdragon chips](https://androidauthority.com/snapdragon-android-linux-terminal-3732212) are starting to
+support. Until then the sources stay open, and nothing new is planned. To use Codex from a phone today, OpenAI's own
+[ChatGPT mobile app](https://openai.com/index/work-with-codex-from-anywhere/) drives a session running on your computer.
 
 ## ✨ Why FoldGPT
 
@@ -107,14 +122,14 @@ See the [repository layout](docs/project-layout.md) for source organization and 
 ## 🧪 Where the alpha stands
 
 The development Fold has demonstrated the desktop interface, local file and command operations, touch and keyboard
-input, and selected document workflows. The next milestones focus on **reproducible packaging, clean installation, and
-sustained runtime reliability**.
+input, and selected document workflows. **Reproducible packaging, clean installation, and
+sustained runtime reliability** were not reached before the pause.
 
 > [!WARNING]
-> - **Android process pressure:** the observed phantom-process budget is shared across monitored child processes. Additional app packages do not multiply it. Process lifecycle and resource use remain active engineering work.
-> - **Session continuity:** extended background use, folding during active work, and several active conversations still need sustained qualification.
+> - **Android process pressure:** the observed phantom-process budget is shared across monitored child processes. Additional app packages do not multiply it. It is the main limit of the project.
+> - **Session continuity:** extended background use, folding during active work, and several active conversations were not qualified.
 > - **Distribution and updates:** a ready-to-install public APK, automatic client updates, and Remote are not qualified in this release.
-> - **Device scope:** development currently targets the Galaxy Z Fold 8; other devices need their own validation.
+> - **Device scope:** development targeted the Galaxy Z Fold 8; other devices need their own validation.
 
 No root or bootloader unlock is required. The development phone was observed with a locked bootloader, verified boot
 green, and Knox warranty bit `0`. The maintainer confirms Samsung Pay is working on this Fold. Display refresh rate is
@@ -123,7 +138,7 @@ device scope and remaining limitations.
 
 ## 🤝 Build it with us
 
-**Yes — anyone can propose improvements.** Fork the repository, open a focused pull request, or share an idea in
+The project is paused, so answers may take time. **Anyone can still propose improvements.** Fork the repository, open a focused pull request, or share an idea in
 Discussions. Maintainers review and merge contributions; you do not need write access to participate.
 
 Useful areas include Android lifecycle, process efficiency, packaging, graphics, input, accessibility, documentation,

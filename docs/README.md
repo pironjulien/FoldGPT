@@ -35,4 +35,4 @@ These references explain implementation details and bounded device observations.
 
 Dated verification reports are kept under `history/` as engineering context; release scope records are under `releases/`. Use the [compatibility matrix](compatibility.md) for current public support statements and the [changelog](../CHANGELOG.md) for release scope.
 
-**Current release: `v0.2.0-alpha.1` — source preview.** The public release gives developers the host and integration sources. It does not include a consumer APK, a preconfigured Linux image, or the proprietary ChatGPT client.
+**Project paused; last release: `v0.2.0-alpha.1`, a source preview.** The public release gives developers the host and integration sources. It does not include a consumer APK, a preconfigured Linux image, or the proprietary ChatGPT client.
